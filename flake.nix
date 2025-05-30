@@ -66,6 +66,7 @@
           "hiddenbar"
           "mounty"
           "kitty"
+          "betterdisplay"
         ];
         masApps = {
           "Tailscale" = 1475387142;
