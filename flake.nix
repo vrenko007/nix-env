@@ -43,10 +43,10 @@
         pkgs.wget
         pkgs.zlib
         pkgs.volta
-        pkgs.kitty
         pkgs.zulu23
         pkgs.openssl_1_1
         pkgs.ruby
+        pkgs.yq-go
       ];
 
       fonts.packages = [
@@ -65,8 +65,8 @@
           "xcodes"
           "hiddenbar"
           "mounty"
-          "kitty"
           "betterdisplay"
+          "ghostty"
         ];
         masApps = {
           "Tailscale" = 1475387142;
@@ -79,11 +79,7 @@
         };
       };
 
-      security.pam.enableSudoTouchIdAuth = true;
-
-      environment.variables = {
-        JAVA_HOME = "${pkgs.zulu23}/zulu-23.jdk/Contents/Home";
-      };
+      security.pam.services.sudo_local.touchIdAuth = true;
 
       # Necessary for using flakes on this system.
       nix.settings.experimental-features = "nix-command flakes";
@@ -94,9 +90,19 @@
       # Set Git commit hash for darwin-version.
       system.configurationRevision = self.rev or self.dirtyRev or null;
 
+      system.activationScripts.extraActivation.text = ''
+        ln -sf "${pkgs.zulu23}/Library/Java/JavaVirtualMachines/zulu-23.jdk" "/Library/Java/JavaVirtualMachines/"
+      '';
+
+      environment.variables = {
+        JAVA_HOME = "${pkgs.zulu23}/Library/Java/JavaVirtualMachines/zulu-23.jdk/Contents/Home";
+      };
+
       # Used for backwards compatibility, please read the changelog before changing.
       # $ darwin-rebuild changelog
       system.stateVersion = 6;
+
+      system.primaryUser = "vrenko";
 
       # The platform the configuration will be used on.
       nixpkgs.hostPlatform = "aarch64-darwin";
